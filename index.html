@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROI Automatisation — Calculez ce que vous gagnez</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --primary: #5B21B6;
+  --primary-l: #7C3AED;
+  --primary-d: #3B0764;
+  --accent: #F59E0B;
+  --success: #10B981;
+  --danger: #EF4444;
+  --bg: #F5F3FF;
+  --card: #FFFFFF;
+  --text: #1E1B4B;
+  --muted: #6B7280;
+  --border: #E5E7EB;
+  --shadow: 0 4px 24px rgba(91,33,182,.10);
+  --r: 16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
+/* ── HEADER ── */
+header{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:.85rem 2rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.logo{font-size:1.2rem;font-weight:900;background:linear-gradient(135deg,#5B21B6,#7C3AED);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+nav a{color:var(--muted);text-decoration:none;margin-left:1.5rem;font-size:.9rem;transition:color .2s;}
+nav a:hover{color:var(--primary);}
+.btn-nav{background:var(--primary);color:#fff!important;padding:.45rem 1.1rem;border-radius:8px;font-weight:600;}
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,#3B0764 0%,#5B21B6 55%,#7C3AED 100%);color:#fff;padding:5rem 2rem;text-align:center;}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:.3rem 1rem;border-radius:50px;font-size:.82rem;margin-bottom:1.5rem;backdrop-filter:blur(8px);}
+.hero h1{font-size:clamp(1.9rem,5vw,3.5rem);font-weight:900;line-height:1.1;margin-bottom:1.2rem;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#F59E0B,#FCD34D);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{font-size:1.1rem;opacity:.85;max-width:580px;margin:0 auto 2rem;}
+.hero-cta{display:inline-flex;align-items:center;gap:.5rem;background:#fff;color:var(--primary);font-weight:800;padding:.95rem 2.2rem;border-radius:50px;text-decoration:none;font-size:1rem;box-shadow:0 4px 20px rgba(0,0,0,.25);transition:transform .2s,box-shadow .2s;}
+.hero-cta:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.3);}
+/* ── STATS BAR ── */
+.stats-bar{background:#fff;padding:1.75rem 2rem;display:flex;justify-content:center;gap:4rem;flex-wrap:wrap;box-shadow:0 4px 12px rgba(0,0,0,.05);}
+.stat-item{text-align:center;}
+.stat-value{font-size:1.9rem;font-weight:900;color:var(--primary);}
+.stat-label{color:var(--muted);font-size:.82rem;}
+/* ── LAYOUT ── */
+.wrap{max-width:1100px;margin:0 auto;padding:0 1.5rem;}
+.section-title{text-align:center;margin:3rem 0 2rem;}
+.section-title h2{font-size:1.9rem;font-weight:800;margin-bottom:.4rem;}
+.section-title p{color:var(--muted);font-size:1rem;}
+/* ── CARDS ── */
+.card{background:var(--card);border-radius:var(--r);padding:1.75rem;box-shadow:var(--shadow);border:1px solid var(--border);}
+.card-hd{display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem;}
+.step-num{width:30px;height:30px;background:linear-gradient(135deg,var(--primary),var(--primary-l));border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.85rem;flex-shrink:0;}
+.card-hd h3{font-size:1.05rem;font-weight:700;}
+.card-hd p{font-size:.78rem;color:var(--muted);}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+@media(max-width:768px){.two-col{grid-template-columns:1fr;}}
+/* ── FORM ── */
+.fg{margin-bottom:1.1rem;}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:.35rem;}
+.iw{position:relative;}
+.isuf{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;pointer-events:none;white-space:nowrap;}
+input[type=number],input[type=text]{width:100%;padding:.62rem .875rem;border:1.5px solid var(--border);border-radius:8px;font-size:.95rem;color:var(--text);background:#fff;transition:border-color .2s,box-shadow .2s;}
+input.suf{padding-right:7rem;}
+input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(91,33,182,.12);}
+.rate-pill{background:var(--bg);border-radius:10px;padding:.85rem 1rem;font-size:.82rem;margin-top:.75rem;border:1.5px solid var(--border);}
+.rate-row{display:flex;justify-content:space-between;align-items:center;padding:.2rem 0;}
+.rate-row:not(:last-child){border-bottom:1px dashed var(--border);margin-bottom:.35rem;padding-bottom:.45rem;}
+.rate-row .lbl{color:var(--muted);}
+.rate-row .val{font-weight:700;color:var(--text);}
+.rate-row.total .lbl{font-weight:700;color:var(--text);}
+.rate-row.total .val{color:var(--primary);font-size:1.15rem;}
+/* ── PRESETS ── */
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;margin-bottom:1.1rem;}
+@media(max-width:480px){.presets{grid-template-columns:repeat(2,1fr);}}
+.preset{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:.55rem .4rem;cursor:pointer;text-align:center;transition:all .2s;font-size:.78rem;color:var(--muted);}
+.preset:hover{border-color:var(--primary);color:var(--primary);background:rgba(91,33,182,.05);transform:translateY(-1px);}
+.preset .em{display:block;font-size:1.4rem;margin-bottom:.2rem;}
+/* ── TASK LIST ── */
+.task-list{display:flex;flex-direction:column;gap:.7rem;max-height:360px;overflow-y:auto;padding-right:2px;}
+.empty-st{text-align:center;padding:1.75rem;color:var(--muted);font-size:.9rem;}
+.empty-st .em{font-size:2rem;display:block;margin-bottom:.4rem;}
+.task-item{background:var(--bg);border-radius:12px;padding:1rem 1rem .85rem;border:1.5px solid var(--border);}
+.task-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem;}
+.task-name-input{background:transparent;border:none;font-weight:600;font-size:.88rem;color:var(--text);width:100%;padding:0;}
+.task-name-input:focus{outline:none;border-bottom:1.5px solid var(--primary);}
+.task-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;padding:.2rem .35rem;border-radius:4px;transition:all .2s;line-height:1;}
+.task-del:hover{color:var(--danger);background:rgba(239,68,68,.1);}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+.sg label{font-size:.73rem;color:var(--muted);font-weight:600;margin-bottom:.25rem;}
+.sv{display:flex;align-items:center;gap:.5rem;}
+input[type=range]{flex:1;appearance:none;height:4px;border-radius:4px;background:var(--border);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--primary);cursor:pointer;box-shadow:0 2px 4px rgba(91,33,182,.3);}
+input[type=range].after-slider::-webkit-slider-thumb{background:var(--success);}
+.sv-val{font-size:.83rem;font-weight:700;min-width:38px;text-align:right;}
+.task-foot{margin-top:.7rem;padding-top:.65rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:.78rem;}
+.task-gain{color:var(--success);font-weight:700;}
+/* ── RESULTS ── */
+.no-res{text-align:center;padding:3rem 1rem;background:var(--card);border-radius:var(--r);border:2px dashed var(--border);}
+.no-res .em{font-size:2.5rem;display:block;margin-bottom:.75rem;}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:1.5rem;}
+@media(max-width:720px){.kpi-grid{grid-template-columns:1fr;}}
+.kpi{background:var(--card);border-radius:var(--r);padding:1.5rem;box-shadow:var(--shadow);border:1px solid var(--border);text-align:center;transition:transform .25s;}
+.kpi:hover{transform:translateY(-3px);}
+.kpi.hl{background:linear-gradient(135deg,#5B21B6,#7C3AED);color:#fff;border-color:transparent;}
+.kpi-icon{font-size:1.85rem;margin-bottom:.6rem;}
+.kpi-lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;opacity:.65;margin-bottom:.35rem;}
+.kpi-val{font-size:2.2rem;font-weight:900;line-height:1;}
+.kpi-unit{font-size:.95rem;font-weight:600;opacity:.65;margin-left:.15rem;}
+.kpi-sub{font-size:.78rem;opacity:.55;margin-top:.35rem;}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+@media(max-width:720px){.charts-grid{grid-template-columns:1fr;}}
+/* ── ROI BOX ── */
+.roi-box{background:linear-gradient(135deg,#1E1B4B,#3B0764);border-radius:var(--r);padding:2rem;color:#fff;margin-bottom:1.5rem;}
+.roi-box h3{font-size:1.1rem;font-weight:800;margin-bottom:1.25rem;}
+.roi-inputs{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+@media(max-width:480px){.roi-inputs{grid-template-columns:1fr;}}
+.roi-inputs label{color:rgba(255,255,255,.7);}
+.roi-inputs input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;}
+.roi-inputs input:focus{border-color:rgba(255,255,255,.5);box-shadow:0 0 0 3px rgba(255,255,255,.1);}
+.roi-inputs input::placeholder{color:rgba(255,255,255,.35);}
+.roi-result{display:flex;align-items:center;gap:2rem;flex-wrap:wrap;}
+.roi-big{font-size:3rem;font-weight:900;color:#FCD34D;line-height:1;}
+.roi-big-lbl{font-size:.75rem;opacity:.55;margin-bottom:.2rem;}
+.roi-bd{flex:1;min-width:200px;}
+.roi-bd p{font-size:.85rem;opacity:.7;margin-bottom:.75rem;}
+.pbar{background:rgba(255,255,255,.15);border-radius:50px;height:8px;overflow:hidden;}
+.pfill{background:linear-gradient(90deg,#FCD34D,#F59E0B);height:100%;border-radius:50px;transition:width .6s ease;}
+.pbar-lbls{display:flex;justify-content:space-between;font-size:.72rem;opacity:.45;margin-top:.35rem;}
+/* ── SUMMARY TABLE ── */
+.summary-card{background:var(--card);border-radius:var(--r);padding:1.75rem;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:1.5rem;overflow-x:auto;}
+.summary-card h3{font-size:.95rem;font-weight:700;margin-bottom:1rem;}
+table{width:100%;border-collapse:collapse;font-size:.85rem;}
+th{text-align:left;padding:.5rem .75rem;background:var(--bg);color:var(--muted);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;}
+td{padding:.6rem .75rem;border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+.td-gain{color:var(--success);font-weight:700;}
+.td-cost{color:var(--danger);}
+tfoot td{font-weight:800;background:var(--bg);}
+/* ── FREEDOM ── */
+.freedom-card{background:var(--card);border-radius:var(--r);padding:1.75rem;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:1.5rem;}
+.freedom-card h3{font-size:.95rem;font-weight:700;margin-bottom:1rem;}
+.freedom-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.75rem;}
+.fi{background:var(--bg);border-radius:10px;padding:.9rem;text-align:center;border:1.5px solid var(--border);}
+.fi .em{font-size:1.65rem;margin-bottom:.4rem;}
+.fi .ti{font-size:.8rem;font-weight:700;color:var(--text);margin-bottom:.2rem;}
+.fi .ds{font-size:.74rem;color:var(--muted);}
+/* ── CTA ── */
+.cta-section{background:linear-gradient(135deg,#5B21B6,#7C3AED);border-radius:var(--r);padding:3rem 2rem;text-align:center;color:#fff;margin:0 0 2.5rem;}
+.cta-section h2{font-size:1.75rem;font-weight:800;margin-bottom:.65rem;}
+.cta-section p{opacity:.8;margin-bottom:1.5rem;max-width:480px;margin-left:auto;margin-right:auto;}
+.cta-btns{display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap;}
+.btn-w{background:#fff;color:var(--primary);font-weight:700;padding:.85rem 2rem;border-radius:10px;text-decoration:none;border:none;cursor:pointer;font-size:.95rem;transition:transform .2s,box-shadow .2s;}
+.btn-w:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.2);}
+.btn-ow{background:transparent;color:#fff;font-weight:600;padding:.85rem 2rem;border-radius:10px;text-decoration:none;border:2px solid rgba(255,255,255,.45);cursor:pointer;font-size:.95rem;transition:all .2s;}
+.btn-ow:hover{border-color:#fff;background:rgba(255,255,255,.1);}
+/* ── FOOTER ── */
+footer{background:var(--text);color:rgba(255,255,255,.5);text-align:center;padding:1.4rem;font-size:.82rem;}
+footer strong{color:#fff;}
+/* ── SCROLLBAR ── */
+.task-list::-webkit-scrollbar{width:4px;}
+.task-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+@media(max-width:600px){header{padding:.75rem 1rem;}nav{display:none;}.hero{padding:3rem 1rem;}.stats-bar{gap:1.75rem;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">⚡ AutoROI</div>
+  <nav>
+    <a href="#calc">Calculateur</a>
+    <a href="#roi">ROI</a>
+    <a href="#contact" class="btn-nav">Me contacter</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🤖 Automaticien &amp; Développeur indépendant</div>
+  <h1>Combien vous coûte vraiment<br><em>une tâche répétitive ?</em></h1>
+  <p>Calculez en temps réel le temps libéré et l'argent économisé grâce à l'automatisation sur mesure.</p>
+  <a href="#calc" class="hero-cta">▶ Calculer mes gains</a>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-value">40 %</div>
+    <div class="stat-label">du temps perdu en tâches répétitives</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">×&nbsp;3</div>
+    <div class="stat-label">de productivité gagnée en moyenne</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">&lt;&nbsp;3 mois</div>
+    <div class="stat-label">retour sur investissement moyen</div>
+  </div>
+</div>
+
+<!-- CALCULATOR -->
+<div class="wrap" id="calc">
+  <div class="section-title">
+    <h2>Calculateur de ROI personnalisé</h2>
+    <p>Renseignez vos informations — les résultats se mettent à jour instantanément</p>
+  </div>
+
+  <div class="two-col">
+
+    <!-- STEP 1 -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="step-num">1</div>
+        <div>
+          <h3>Profil du collaborateur</h3>
+          <p>Coût réel de la main-d'œuvre</p>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Salaire mensuel brut</label>
+        <div class="iw">
+          <span class="isuf">€&nbsp;/ mois</span>
+          <input type="number" id="salary" class="suf" value="3000" min="0">
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Heures travaillées par semaine</label>
+        <div class="iw">
+          <span class="isuf">h&nbsp;/ semaine</span>
+          <input type="number" id="weeklyHours" class="suf" value="39" min="1" max="80">
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Nombre de collaborateurs concernés</label>
+        <div class="iw">
+          <span class="isuf">personnes</span>
+          <input type="number" id="nbPeople" class="suf" value="1" min="1">
+        </div>
+      </div>
+
+      <div class="rate-pill">
+        <div class="rate-row">
+          <span class="lbl">① Coût mensuel employeur<br><small>salaire × 1,45 (charges patronales)</small></span>
+          <span class="val" id="rMonthlyCost">—</span>
+        </div>
+        <div class="rate-row">
+          <span class="lbl">② Heures facturables / mois<br><small id="rHoursFormula">h/sem × 4,33 sem/mois</small></span>
+          <span class="val" id="rMonthlyHours">—</span>
+        </div>
+        <div class="rate-row total">
+          <span class="lbl">③ Taux horaire réel&nbsp; <small>① ÷ ②</small></span>
+          <span class="val" id="dispRate">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="step-num">2</div>
+        <div>
+          <h3>Tâches à automatiser</h3>
+          <p>Cliquez sur un type pour l'ajouter</p>
+        </div>
+      </div>
+
+      <div class="presets">
+        <button class="preset" onclick="addTask('📧','Gestion des emails',5,0.5)"><span class="em">📧</span>Emails</button>
+        <button class="preset" onclick="addTask('📊','Rapports & tableaux',4,0.25)"><span class="em">📊</span>Rapports</button>
+        <button class="preset" onclick="addTask('📋','Saisie de données',6,0.5)"><span class="em">📋</span>Saisie</button>
+        <button class="preset" onclick="addTask('📅','Planification',3,0.5)"><span class="em">📅</span>Planning</button>
+        <button class="preset" onclick="addTask('🔄','Synchronisation fichiers',2,0.1)"><span class="em">🔄</span>Synchro</button>
+        <button class="preset" onclick="addTask('✏️','Tâche personnalisée',3,1)"><span class="em">✏️</span>Autre</button>
+      </div>
+
+      <div class="task-list" id="taskList">
+        <div class="empty-st">
+          <span class="em">👆</span>
+          Ajoutez une tâche ci-dessus pour commencer
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="noRes" class="no-res">
+    <span class="em">📊</span>
+    <h3 style="font-size:1.1rem;margin-bottom:.4rem;">Ajoutez des tâches pour voir vos gains</h3>
+    <p style="color:var(--muted);font-size:.9rem;">Les résultats s'afficheront ici en temps réel</p>
+  </div>
+
+  <div id="resContent" style="display:none">
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-icon">⏰</div>
+        <div class="kpi-lbl">Heures gagnées / semaine</div>
+        <div class="kpi-val"><span id="kpiHwk">0</span><span class="kpi-unit">h</span></div>
+        <div class="kpi-sub" id="kpiHyr">— h / an</div>
+      </div>
+      <div class="kpi hl">
+        <div class="kpi-icon">💶</div>
+        <div class="kpi-lbl">Économies par mois</div>
+        <div class="kpi-val"><span id="kpiMmo">0</span><span class="kpi-unit">€</span></div>
+        <div class="kpi-sub" id="kpiMwk">— € / semaine</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon">📈</div>
+        <div class="kpi-lbl">Gain annuel total</div>
+        <div class="kpi-val"><span id="kpiYr">0</span><span class="kpi-unit">€</span></div>
+        <div class="kpi-sub" id="kpiYrD">— € / jour travaillé</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-grid">
+      <div class="card">
+        <h3 style="font-size:.9rem;margin-bottom:.9rem;">⏳ Temps hebdomadaire : avant vs après</h3>
+        <canvas id="chartTime" height="210"></canvas>
+      </div>
+      <div class="card">
+        <h3 style="font-size:.9rem;margin-bottom:.9rem;">💰 Coût mensuel par tâche</h3>
+        <canvas id="chartCost" height="210"></canvas>
+      </div>
+    </div>
+
+    <!-- SUMMARY TABLE -->
+    <div class="summary-card">
+      <h3>📋 Détail par tâche</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Tâche</th>
+            <th>Avant</th>
+            <th>Après</th>
+            <th>Temps gagné</th>
+            <th>Économie / mois</th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+        <tfoot id="summaryFoot"></tfoot>
+      </table>
+    </div>
+
+    <!-- ROI -->
+    <div class="roi-box" id="roi">
+      <h3>🎯 Retour sur investissement</h3>
+      <div class="roi-inputs">
+        <div class="fg">
+          <label>Coût d'implémentation</label>
+          <div class="iw">
+            <span class="isuf" style="color:rgba(255,255,255,.45)">€</span>
+            <input type="number" id="implCost" class="suf" placeholder="ex : 2 000" value="2000">
+          </div>
+        </div>
+        <div class="fg">
+          <label>Maintenance mensuelle</label>
+          <div class="iw">
+            <span class="isuf" style="color:rgba(255,255,255,.45)">€ / mois</span>
+            <input type="number" id="maintCost" class="suf" placeholder="ex : 50" value="50">
+          </div>
+        </div>
+      </div>
+      <div class="roi-result">
+        <div>
+          <div class="roi-big-lbl">RETOUR SUR INVESTISSEMENT EN</div>
+          <div class="roi-big"><span id="roiMo">—</span> mois</div>
+        </div>
+        <div class="roi-bd">
+          <p id="roiDesc">Renseignez le coût d'implémentation pour calculer le ROI.</p>
+          <div class="pbar"><div class="pfill" id="roiFill" style="width:0%"></div></div>
+          <div class="pbar-lbls"><span>Investissement</span><span id="roiBe">Seuil de rentabilité</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FREEDOM -->
+    <div class="freedom-card">
+      <h3>🕊️ Avec ce temps libéré, vos équipes peuvent…</h3>
+      <div class="freedom-grid" id="freedomGrid"></div>
+    </div>
+
+  </div><!-- /resContent -->
+
+  <!-- CTA -->
+  <div class="cta-section" id="contact">
+    <h2>Passons à l'action 🚀</h2>
+    <p>Ces chiffres sont une estimation. Obtenez une analyse personnalisée et un devis adapté à votre secteur d'activité.</p>
+    <div class="cta-btns">
+      <a href="mailto:votre@email.com" class="btn-w">📬 Me contacter</a>
+      <a href="#calc" class="btn-ow">🔄 Recalculer</a>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<footer>
+  <strong>AutoROI</strong> — Automaticien &amp; Développeur | Fabriqué pour vous aider à visualiser vos gains
+</footer>
+
+<script>
+// ── STATE ──
+let tasks = [];
+let taskId = 0;
+let chartTime = null;
+let chartCost = null;
+
+// ── HELPERS ──
+const fmt = (n, dec = 0) => isNaN(n) || !isFinite(n) ? '—' : Math.round(n * Math.pow(10, dec)) / Math.pow(10, dec);
+const fmtEur = n => isNaN(n) || !isFinite(n) ? '— €' : Math.round(n).toLocaleString('fr-FR') + ' €';
+const fmtEurDec = n => isNaN(n) || !isFinite(n) ? '— €' : n.toFixed(2).replace('.', ',') + ' €';
+const $ = id => document.getElementById(id);
+
+function getRate() {
+  const salary = parseFloat($('salary').value)      || 0;
+  const wh     = parseFloat($('weeklyHours').value) || 39;
+  const nb     = parseFloat($('nbPeople').value)    || 1;
+  // 4,33 = 52 semaines ÷ 12 mois (moyenne mensuelle standard)
+  const monthlyCost  = salary * 1.45;          // coût employeur mensuel
+  const monthlyHours = wh * 4.33;              // heures facturables par mois
+  const hourly       = monthlyCost / monthlyHours;
+  return { hourly, nb, wh, monthlyCost, monthlyHours };
+}
+
+function updateRateDisplay() {
+  const r = getRate();
+  if (r.monthlyCost <= 0) {
+    ['rMonthlyCost','rMonthlyHours','dispRate'].forEach(id => $(id).textContent = '—');
+    $('rHoursFormula').textContent = 'h/sem × 4,33 sem/mois';
+    return;
+  }
+  const fmtH = n => n.toFixed(2).replace('.', ',');
+  $('rMonthlyCost').textContent  = fmtEur(r.monthlyCost) + ' / mois';
+  $('rHoursFormula').textContent = `${r.wh} h × 4,33 = ${fmtH(r.monthlyHours)} h / mois`;
+  $('rMonthlyHours').textContent = `${fmtH(r.monthlyHours)} h / mois`;
+  $('dispRate').textContent      = fmtEurDec(r.hourly) + ' / h';
+}
+
+// ── TASKS ──
+function addTask(emoji, name, before, after) {
+  tasks.push({ id: ++taskId, emoji, name, before, after });
+  render();
+  update();
+  $('taskList').lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function removeTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  render();
+  update();
+}
+
+function setTaskField(id, field, val) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  t[field] = parseFloat(val) || 0;
+  if (field === 'before' && t.after > t.before) t.after = t.before;
+  renderTaskFoot(id);
+  update();
+}
+
+function setTaskName(id, val) {
+  const t = tasks.find(t => t.id === id);
+  if (t) t.name = val;
+}
+
+function render() {
+  const list = $('taskList');
+  if (!tasks.length) {
+    list.innerHTML = `<div class="empty-st"><span class="em">👆</span>Ajoutez une tâche ci-dessus pour commencer</div>`;
+    return;
+  }
+  list.innerHTML = tasks.map(t => taskHTML(t)).join('');
+}
+
+function taskHTML(t) {
+  const { hourly, nb } = getRate();
+  const saved = t.before - t.after;
+  const savWk = saved * hourly * nb;
+  const mSav  = savWk * 4.33;
+  return `
+  <div class="task-item" id="ti${t.id}">
+    <div class="task-hd">
+      <span style="margin-right:.4rem">${t.emoji}</span>
+      <input class="task-name-input" type="text" value="${t.name}"
+        onchange="setTaskName(${t.id},this.value)"
+        title="Cliquez pour renommer">
+      <button class="task-del" onclick="removeTask(${t.id})" title="Supprimer">✕</button>
+    </div>
+    <div class="sliders">
+      <div class="sg">
+        <label>⏳ Avant (h/sem)</label>
+        <div class="sv">
+          <input type="range" min="0.25" max="40" step="0.25" value="${t.before}"
+            oninput="setTaskField(${t.id},'before',this.value);$('bv${t.id}').textContent=this.value+'h'">
+          <span class="sv-val" id="bv${t.id}">${t.before}h</span>
+        </div>
+      </div>
+      <div class="sg">
+        <label>⚡ Après auto (h/sem)</label>
+        <div class="sv">
+          <input type="range" class="after-slider" min="0" max="${t.before}" step="0.25" value="${t.after}"
+            oninput="setTaskField(${t.id},'after',this.value);$('av${t.id}').textContent=this.value+'h'">
+          <span class="sv-val" id="av${t.id}" style="color:var(--success)">${t.after}h</span>
+        </div>
+      </div>
+    </div>
+    <div class="task-foot" id="tf${t.id}">
+      <span>⏱ ${fmt(saved, 2)} h × ${fmtEurDec(hourly)}/h = <strong>${fmtEurDec(saved * hourly * nb)}</strong>/sem</span>
+      <span class="task-gain">+ ${fmtEur(mSav)} / mois</span>
+    </div>
+  </div>`;
+}
+
+function renderTaskFoot(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  const { hourly, nb } = getRate();
+  const saved = t.before - t.after;
+  const savWk = saved * hourly * nb;
+  const mSav  = savWk * 4.33;
+  const el = $(`tf${id}`);
+  if (el) el.innerHTML = `<span>⏱ ${fmt(saved, 2)} h × ${fmtEurDec(hourly)}/h = <strong>${fmtEurDec(savWk)}</strong>/sem</span><span class="task-gain">+ ${fmtEur(mSav)} / mois</span>`;
+}
+
+// ── RESULTS ──
+function update() {
+  updateRateDisplay();
+  const { hourly, nb } = getRate();
+
+  if (!tasks.length) {
+    $('noRes').style.display = 'block';
+    $('resContent').style.display = 'none';
+    return;
+  }
+  $('noRes').style.display = 'none';
+  $('resContent').style.display = 'block';
+
+  const totB  = tasks.reduce((s, t) => s + t.before, 0);
+  const totA  = tasks.reduce((s, t) => s + t.after, 0);
+  const hwk   = totB - totA;           // h gagnées / semaine
+  const hyr   = hwk * 52;              // h gagnées / an
+  const savWk = hwk * hourly * nb;     // € / semaine  (h × taux × nb)
+  const savMo = savWk * 4.33;          // € / mois     (× 4,33 sem/mois)
+  const savYr = savWk * 52;            // € / an       (× 52 semaines)
+  const savDay = savWk / 5;            // € / jour travaillé
+
+  // KPIs
+  animNum('kpiHwk', hwk, 1);
+  animNum('kpiMmo', savMo, 0);
+  animNum('kpiYr', savYr, 0);
+  $('kpiHyr').textContent = `${Math.round(hyr)} h / an`;
+  $('kpiMwk').textContent = `${fmtEurDec(savWk)} / semaine`;
+  $('kpiYrD').textContent = `${fmtEurDec(savDay)} / jour travaillé`;
+
+  // Charts
+  buildCharts(totB, totA, hourly, nb);
+
+  // Table
+  buildTable(hourly, nb);
+
+  // ROI
+  buildROI(savMo);
+
+  // Freedom
+  buildFreedom(hwk);
+
+  // Refresh task footers
+  tasks.forEach(t => renderTaskFoot(t.id));
+}
+
+function buildCharts(totB, totA, hourly, nb) {
+  const labels = tasks.map(t => `${t.emoji} ${t.name.length > 14 ? t.name.slice(0,13)+'…' : t.name}`);
+
+  // Doughnut — time
+  const tc = $('chartTime').getContext('2d');
+  if (chartTime) chartTime.destroy();
+  chartTime = new Chart(tc, {
+    type: 'doughnut',
+    data: {
+      labels: ['⏳ Avant', '⚡ Après'],
+      datasets: [{ data: [totB, totA], backgroundColor: ['rgba(239,68,68,.75)', 'rgba(16,185,129,.75)'], borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true,
+      cutout: '68%',
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 12 } } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.toFixed(1)} h / semaine` } }
+      }
+    }
+  });
+
+  // Bar — coût mensuel = h/sem × taux × nb × 4,33
+  const cc = $('chartCost').getContext('2d');
+  if (chartCost) chartCost.destroy();
+  chartCost = new Chart(cc, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Avant (€/mois)', data: tasks.map(t => Math.round(t.before * hourly * nb * 4.33)), backgroundColor: 'rgba(239,68,68,.65)', borderRadius: 6 },
+        { label: 'Après (€/mois)', data: tasks.map(t => Math.round(t.after  * hourly * nb * 4.33)), backgroundColor: 'rgba(16,185,129,.65)', borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 12 } } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmtEur(ctx.parsed.y)}` } }
+      },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => fmtEur(v) }, grid: { color: 'rgba(0,0,0,.05)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+function buildTable(hourly, nb) {
+  let tbody = '';
+  let totB = 0, totA = 0, totSav = 0;
+  tasks.forEach(t => {
+    const s    = t.before - t.after;
+    const mSav = s * hourly * nb * 4.33;
+    totB += t.before; totA += t.after; totSav += mSav;
+    tbody += `<tr>
+      <td>${t.emoji} ${t.name}</td>
+      <td>${t.before} h / sem</td>
+      <td>${t.after} h / sem</td>
+      <td class="td-gain">− ${fmt(s,1)} h / sem</td>
+      <td class="td-gain">${fmtEur(mSav)}</td>
+    </tr>`;
+  });
+  $('summaryBody').innerHTML = tbody;
+  $('summaryFoot').innerHTML = `<tr>
+    <td>Total</td>
+    <td>${fmt(totB,1)} h / sem</td>
+    <td>${fmt(totA,1)} h / sem</td>
+    <td class="td-gain">− ${fmt(totB - totA,1)} h / sem</td>
+    <td class="td-gain">${fmtEur(totSav)}</td>
+  </tr>`;
+}
+
+function buildROI(savMo) {
+  const impl = parseFloat($('implCost').value) || 0;
+  const maint = parseFloat($('maintCost').value) || 0;
+  const netMo = savMo - maint;
+
+  if (!impl || netMo <= 0) {
+    $('roiMo').textContent = '—';
+    $('roiDesc').textContent = netMo <= 0 ? 'Les économies ne couvrent pas encore la maintenance — ajustez les valeurs.' : 'Renseignez le coût d\'implémentation pour calculer le ROI.';
+    $('roiFill').style.width = '0%';
+    $('roiBe').textContent = 'Seuil de rentabilité';
+    return;
+  }
+
+  const months = Math.ceil(impl / netMo);
+  $('roiMo').textContent = months;
+
+  const yr1 = netMo * 12 - impl;
+  const yr3 = netMo * 36 - impl;
+  $('roiDesc').textContent = `Après ${months} mois vous êtes rentable. Gain net sur 1 an : ${fmtEur(yr1)} — sur 3 ans : ${fmtEur(yr3)}.`;
+
+  const pct = Math.min(100, Math.round((12 / months) * 100));
+  $('roiFill').style.width = pct + '%';
+  $('roiBe').textContent = `Rentable en ${months} mois`;
+}
+
+function buildFreedom(hwk) {
+  const items = [];
+  if (hwk >= 0.5) items.push({ em:'🎯', ti:'Stratégie', ds:'Focus sur les tâches à haute valeur ajoutée' });
+  if (hwk >= 1.5) items.push({ em:'🤝', ti:'Clients', ds:'Plus de temps pour prospecter et fidéliser' });
+  if (hwk >= 3)   items.push({ em:'📚', ti:'Formation', ds:'Développer de nouvelles compétences' });
+  if (hwk >= 5)   items.push({ em:'🌱', ti:'Innovation', ds:'Concevoir de nouveaux produits ou services' });
+  if (hwk >= 8)   items.push({ em:'⚖️', ti:'Équilibre', ds:'Réduire le stress et améliorer le bien-être' });
+  if (hwk >= 12)  items.push({ em:'🚀', ti:'Croissance', ds:`${Math.round(hwk * 52)} h / an réinvesties dans votre business` });
+  if (!items.length) items.push({ em:'✨', ti:'Du temps libre', ds:'Chaque heure gagnée compte !' });
+
+  $('freedomGrid').innerHTML = items.map(i =>
+    `<div class="fi"><div class="em">${i.em}</div><div class="ti">${i.ti}</div><div class="ds">${i.ds}</div></div>`
+  ).join('');
+}
+
+// ── ANIMATIONS ──
+function animNum(id, target, dec = 0) {
+  const el = $(id);
+  if (!el) return;
+  const dur = 550;
+  const start = performance.now();
+  const from = parseFloat(el.textContent.replace(/\s/g,'')) || 0;
+  function step(now) {
+    const p = Math.min((now - start) / dur, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const val = from + (target - from) * ease;
+    el.textContent = dec > 0 ? val.toFixed(dec) : Math.round(val).toLocaleString('fr-FR');
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ── EVENTS ──
+['salary','weeklyHours','nbPeople'].forEach(id => $(id).addEventListener('input', update));
+['implCost','maintCost'].forEach(id => $(id).addEventListener('input', () => {
+  const { hourly, nb } = getRate();
+  const hwk   = tasks.reduce((s,t) => s + (t.before - t.after), 0);
+  const savMo = hwk * hourly * nb * 4.33;
+  buildROI(savMo);
+}));
+
+// ── INIT ──
+updateRateDisplay();
+addTask('📧', 'Gestion des emails', 5, 0.5);
+</script>
+</body>
+</html>
